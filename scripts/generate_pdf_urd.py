@@ -109,7 +109,7 @@ class URDMarker(Flowable):
 class DotLeaderLine(Flowable):
     """Single TOC/LOF/LOT entry with wrapping left text, dot leaders, and right-aligned page number."""
 
-    def __init__(self, text, page_str, width, level=2, bold=False, font_size=11.5):
+    def __init__(self, text, page_str, width, level=2, bold=False, font_size=11.5, dest_key=None):
         super().__init__()
         self.text = text
         self.page_str = str(page_str)
@@ -117,6 +117,7 @@ class DotLeaderLine(Flowable):
         self.level = level
         self.bold = bold
         self.font_size = font_size
+        self.dest_key = dest_key
         self.indent = {1: 0, 2: 14, 3: 28, 4: 42}.get(level, 0)
         self.font_name = FONT_BOLD if bold else FONT_REG
         self.line_h = font_size + 4.5
@@ -167,6 +168,8 @@ class DotLeaderLine(Flowable):
                         c.drawString(x, y, ".")
                         x += step
                     c.setFont(self.font_name, self.font_size)
+        if self.dest_key:
+            c.linkRect("", self.dest_key, (0, 0, self.width, total_h), relative=1, thickness=0)
         c.restoreState()
 
 
@@ -183,16 +186,17 @@ class URDDocTemplate(SimpleDocTemplate):
         if not meta:
             return
         kind, level, text, key = meta
-        self.recorded.append((kind, level, text, self.page))
-        if kind == "toc" and key and key not in self._seen_keys:
+        self.recorded.append((kind, level, text, self.page, key))
+        if key and key not in self._seen_keys:
             self._seen_keys.add(key)
             self.canv.bookmarkPage(key)
-            self.canv.addOutlineEntry(
-                text,
-                key,
-                level=max(0, level - 1),
-                closed=(level > 1),
-            )
+            if kind == "toc":
+                self.canv.addOutlineEntry(
+                    text,
+                    key,
+                    level=max(0, level - 1),
+                    closed=(level > 1),
+                )
 
 
 def draw_page_chrome(canvas_obj, doc):
@@ -388,7 +392,7 @@ def add_table(story, headers, rows, col_widths, caption_title, styles, tracker, 
     center_cols = set(center_cols or [])
     tbl_num = tracker.next_tbl(ch)
     full_cap = f"Bảng {tbl_num}: {caption_title}"
-    story.append(URDMarker("tbl", 1, full_cap))
+    story.append(URDMarker("tbl", 1, full_cap, tracker.next_key("tbl")))
     cap_p = Paragraph(esc(full_cap), styles["caption_tbl"])
 
     data = [[Paragraph(esc(h), styles["tbl_hdr"]) for h in headers]]
@@ -430,7 +434,7 @@ def add_image_with_desc(story, img_path, caption_title, description, styles, tra
     w, h = iw * ratio, ih * ratio
     fig_num = tracker.next_fig(ch)
     full_cap = f"Hình {fig_num}: {caption_title}"
-    story.append(URDMarker("fig", 1, full_cap))
+    story.append(URDMarker("fig", 1, full_cap, tracker.next_key("fig")))
     img_flow = Image(str(p), width=w, height=h)
     img_flow.hAlign = "CENTER"
     cap_p = Paragraph(esc(full_cap), styles["caption_fig"])
@@ -576,15 +580,15 @@ def build_cover(story, styles):
 
 
 def build_front_matter(story, styles, tracker, recorded_entries):
-    toc_items = [(lvl, txt, pg) for kind, lvl, txt, pg in recorded_entries if kind == "toc"]
-    fig_items = [(txt, pg) for kind, lvl, txt, pg in recorded_entries if kind == "fig"]
-    tbl_items = [(txt, pg) for kind, lvl, txt, pg in recorded_entries if kind == "tbl"]
+    toc_items = [(lvl, txt, pg, key) for kind, lvl, txt, pg, key in recorded_entries if kind == "toc"]
+    fig_items = [(txt, pg, key) for kind, lvl, txt, pg, key in recorded_entries if kind == "fig"]
+    tbl_items = [(txt, pg, key) for kind, lvl, txt, pg, key in recorded_entries if kind == "tbl"]
 
     # 1. MỤC LỤC (starts on page 2)
     story.append(PageBreak())
     story.append(Paragraph("MỤC LỤC", styles["front_title"]))
     if toc_items:
-        for lvl, txt, pg in toc_items:
+        for lvl, txt, pg, key in toc_items:
             story.append(
                 DotLeaderLine(
                     txt,
@@ -593,6 +597,7 @@ def build_front_matter(story, styles, tracker, recorded_entries):
                     level=lvl,
                     bold=(lvl == 1),
                     font_size=11.5 if lvl <= 2 else 11.0,
+                    dest_key=key,
                 )
             )
     else:
@@ -602,8 +607,8 @@ def build_front_matter(story, styles, tracker, recorded_entries):
     story.append(PageBreak())
     story.append(Paragraph("DANH MỤC HÌNH ẢNH", styles["front_title"]))
     if fig_items:
-        for txt, pg in fig_items:
-            story.append(DotLeaderLine(txt, pg, CONTENT_W, level=1, bold=False, font_size=11.0))
+        for txt, pg, key in fig_items:
+            story.append(DotLeaderLine(txt, pg, CONTENT_W, level=1, bold=False, font_size=11.0, dest_key=key))
     else:
         story.append(Paragraph("Đang tổng hợp danh mục hình ảnh...", styles["body_noindent"]))
 
@@ -611,8 +616,8 @@ def build_front_matter(story, styles, tracker, recorded_entries):
     story.append(PageBreak())
     story.append(Paragraph("DANH MỤC BẢNG BIỂU", styles["front_title"]))
     if tbl_items:
-        for txt, pg in tbl_items:
-            story.append(DotLeaderLine(txt, pg, CONTENT_W, level=1, bold=False, font_size=11.0))
+        for txt, pg, key in tbl_items:
+            story.append(DotLeaderLine(txt, pg, CONTENT_W, level=1, bold=False, font_size=11.0, dest_key=key))
     else:
         story.append(Paragraph("Đang tổng hợp danh mục bảng biểu...", styles["body_noindent"]))
 
@@ -1720,17 +1725,16 @@ def build_back_matter(story, styles, tracker):
         styles["body"],
     )
     link_rows = [
-        ["1", "Link GitHub (Mã nguồn & CI/CD)", "https://github.com/ThuanHoa1110/ChuyenDe"],
-        ["2", "Link dữ liệu (Kaggle Dataset)", "https://www.kaggle.com/datasets/hanguynthun/hanoi-weather-multi-station-benchmark"],
-        ["3", "Link Notebook trực quan hóa (Kaggle)", "https://www.kaggle.com/code/hanguynthun/visualize-datasets-time-series"],
+        ["1", "Link GitHub", "https://github.com/ThuanHoa1110/ChuyenDe"],
+        ["2", "Link dữ liệu", "https://www.kaggle.com/datasets/hanguynthun/hanoi-weather-multi-station-benchmark"],
+        ["3", "Link Notebook trực quan hóa", "https://www.kaggle.com/code/hanguynthun/visualize-datasets-time-series"],
         ["4", "Link sản phẩm triển khai web", "https://thuanhoa1110.github.io/ChuyenDe/"],
-        ["5", "Link Docker (Docker Hub Image)", "https://hub.docker.com/r/nguyenthuanhoa/hanoi-temperature"],
-        ["6", "Link Design (Web Showcase 5 màn hình)", "https://thuanhoa1110.github.io/ChuyenDe/design.html"],
-        ["7", "Link Design (PPTX chỉnh sửa được)", "https://thuanhoa1110.github.io/ChuyenDe/docs/Design_TimeXer_DINOv3_NguyenThuanHoa.pptx"],
+        ["5", "Link Docker", "https://hub.docker.com/r/nguyenthuanhoa/hanoi-temperature"],
+        ["6", "Link Design", "https://thuanhoa1110.github.io/ChuyenDe/design.html"],
     ]
     add_table(
         story,
-        ["STT", "Hạng mục liên kết", "Đường dẫn chính thức (URL)"],
+        ["STT", "Hạng mục liên kết", "Đường dẫn chính thức"],
         link_rows,
         [1.1 * cm, 5.2 * cm, CONTENT_W - 6.3 * cm],
         "Danh sách các liên kết bắt buộc của dự án",
