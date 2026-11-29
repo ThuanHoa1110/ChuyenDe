@@ -13,6 +13,7 @@ Features:
 """
 
 import os
+import shutil
 import sys
 import textwrap
 from pathlib import Path
@@ -1766,7 +1767,7 @@ def build_once(recorded_entries):
         rightMargin=MARGIN_R,
         topMargin=MARGIN_T,
         bottomMargin=MARGIN_B,
-        title="Bao Cao Tong Ket URD - Du Bao Nhiet Do Da Tram Ha Noi TimeXer DINOv3",
+        title="Ca1_NguyenThuanHoa_2351260652_65TTNT.pdf",
         author="Nguyen Thuan Hoa",
     )
     doc.build(story, onFirstPage=draw_page_chrome, onLaterPages=draw_page_chrome)
@@ -1783,7 +1784,9 @@ def main():
             print(f"Stabilized at pass {pass_idx}.")
             break
         recorded = new_recorded
-    print(f"Generated: {OUT_PDF}")
+    sub_pdf = ROOT / "docs" / "Ca1_NguyenThuanHoa_2351260652_65TTNT.pdf"
+    shutil.copy2(OUT_PDF, sub_pdf)
+    print(f"Generated: {OUT_PDF} and {sub_pdf}")
 
 
 if __name__ == "__main__":
