@@ -129,7 +129,7 @@ def build_styles():
     styles.add(ParagraphStyle("TblHead", fontName="TimesNewRoman-Bold", fontSize=10, leading=13, alignment=1))
     styles.add(ParagraphStyle("TblCell", fontName="TimesNewRoman", fontSize=10, leading=13, alignment=0))
     styles.add(ParagraphStyle("TblCenter", fontName="TimesNewRoman", fontSize=10, leading=13, alignment=1))
-    styles.add(ParagraphStyle("CodeLine", fontName="Consolas", fontSize=7.6, leading=9.8, textColor=colors.HexColor("#0f172a")))
+    styles.add(ParagraphStyle("CodeLine", fontName="TimesNewRoman", fontSize=8.0, leading=10.2, textColor=colors.HexColor("#0f172a")))
     styles.add(ParagraphStyle("CodeTitle", fontName="TimesNewRoman-Bold", fontSize=10.5, leading=14, textColor=colors.HexColor("#0369a1"), spaceBefore=4, spaceAfter=2, keepWithNext=True))
     return styles
 
@@ -852,7 +852,7 @@ def build_chapter_6(story, styles):
     links_rows = [
         ("1. Link GitHub", "Kho mã nguồn đầy đủ, CI/CD Workflows & Báo cáo", "https://github.com/ThuanHoa1110/ChuyenDe"),
         ("2. Link Sản phẩm", "Web Deploy trực tuyến (GitHub Pages)\nDocker Hub Image Serving (Non-Root)", "https://thuanhoa1110.github.io/ChuyenDe/\nhttps://hub.docker.com/r/nguyenthuanhoa/hanoi-temperature"),
-        ("3. Link Design", "Bản thiết kế UI/UX 5 màn hình chuẩn hóa đồng nhất sản phẩm", "https://thuanhoa1110.github.io/ChuyenDe/design.html"),
+        ("3. Link Design", "Bản thiết kế UI/UX 5 màn hình chuẩn hóa (Web & PPTX chỉnh sửa)", "https://thuanhoa1110.github.io/ChuyenDe/design.html\nhttps://thuanhoa1110.github.io/ChuyenDe/docs/Design_TimeXer_DINOv3_NguyenThuanHoa.pptx"),
         ("4. Link Data", "Kaggle Public Dataset (6.31M dòng, CC-BY-4.0)\nKaggle Notebook Visualize EDA đa trạm", "https://www.kaggle.com/datasets/hanguynthun/hanoi-weather-multi-station-benchmark\nhttps://www.kaggle.com/code/hanguynthun/visualize-datasets-time-series"),
     ]
     add_table(story, ["Loại đường dẫn", "Mô tả tài nguyên", "Đường dẫn (URL công khai)"], links_rows, [95, 165, 227], "Phụ lục các đường dẫn nộp bài chính thức của dự án", styles, ch=6)
