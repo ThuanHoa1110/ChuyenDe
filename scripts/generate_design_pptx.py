@@ -34,7 +34,7 @@ C_BORDER = RGBColor(0xCB, 0xD5, 0xE1)
 C_SOFT_BLUE = RGBColor(0xF0, 0xF9, 0xFF)
 C_SOFT_BLUE_BORDER = RGBColor(0xBA, 0xE6, 0xFD)
 
-FONT_UI = "Segoe UI"
+FONT_UI = "Times New Roman"
 
 
 def set_slide_bg(slide, color=C_BG):
@@ -243,6 +243,8 @@ def build_slide_1(prs):
     chart = slide.shapes.add_chart(
         XL_CHART_TYPE.LINE_MARKERS, Inches(3.05), Inches(3.95), Inches(5.80), Inches(3.60), chart_data
     ).chart
+    chart.font.name = FONT_UI
+    chart.font.size = Pt(10)
     chart.has_legend = True
     chart.legend.position = XL_LEGEND_POSITION.BOTTOM
 
@@ -379,6 +381,8 @@ def build_slide_4(prs):
     chart = slide.shapes.add_chart(
         XL_CHART_TYPE.LINE_MARKERS, Inches(3.05), Inches(3.05), Inches(5.80), Inches(4.45), chart_data
     ).chart
+    chart.font.name = FONT_UI
+    chart.font.size = Pt(10)
     chart.has_legend = True
     chart.legend.position = XL_LEGEND_POSITION.BOTTOM
 
