@@ -1731,7 +1731,7 @@ def build_back_matter(story, styles, tracker):
         ["3", "Link Notebook trực quan hóa", "https://www.kaggle.com/code/hanguynthun/visualize-datasets-time-series"],
         ["4", "Link sản phẩm triển khai web", "https://thuanhoa1110.github.io/ChuyenDe/"],
         ["5", "Link Docker", "https://hub.docker.com/r/nguyenthuanhoa/hanoi-temperature"],
-        ["6", "Link Design", "https://thuanhoa1110.github.io/ChuyenDe/docs/Design_TimeXer_DINOv3_NguyenThuanHoa.pptx"],
+        ["6", "Link Design", "https://thuanhoa1110.github.io/ChuyenDe/design.html"],
     ]
     add_table(
         story,
