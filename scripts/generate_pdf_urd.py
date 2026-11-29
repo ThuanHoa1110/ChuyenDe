@@ -55,12 +55,12 @@ FONT_BOLD = "TimesNewRoman-Bold"
 FONT_ITAL = "TimesNewRoman-Italic"
 FONT_BI = "TimesNewRoman-BoldItalic"
 
-PRIMARY = colors.HexColor("#1B365D")
-ACCENT = colors.HexColor("#2C5282")
-DARK_TEXT = colors.HexColor("#111827")
-MUTED_TEXT = colors.HexColor("#4B5563")
+PRIMARY = colors.black
+ACCENT = colors.black
+DARK_TEXT = colors.black
+MUTED_TEXT = colors.black
 BORDER_GRAY = colors.HexColor("#CBD5E1")
-HEADER_BG = colors.HexColor("#1B365D")
+HEADER_BG = colors.HexColor("#E5E7EB")
 ALT_ROW_BG = colors.HexColor("#F8FAFC")
 CODE_BG = colors.HexColor("#F8FAFC")
 CODE_BORDER = colors.HexColor("#94A3B8")
@@ -293,7 +293,7 @@ def build_styles():
     )
     s["tbl_hdr"] = ParagraphStyle(
         "tbl_hdr", fontName=FONT_BOLD, fontSize=10.5, leading=13.5,
-        alignment=TA_CENTER, textColor=colors.white
+        alignment=TA_CENTER, textColor=colors.black
     )
     s["tbl_cell"] = ParagraphStyle(
         "tbl_cell", fontName=FONT_REG, fontSize=10.5, leading=13.5,
@@ -370,7 +370,7 @@ def add_chapter(story, ch_label, title, styles, tracker, page_break=True):
     full_title = f"{ch_label}: {title}" if title else ch_label
     story.append(URDMarker("toc", 1, full_title, tracker.next_key("ch")))
     story.append(Paragraph(full_title, styles["ch_title"]))
-    story.append(HRFlowable(width="100%", thickness=1.2, color=PRIMARY, spaceAfter=10))
+    story.append(Spacer(1, 10))
 
 
 def add_h2(story, title, styles, tracker):
@@ -408,7 +408,7 @@ def add_table(story, headers, rows, col_widths, caption_title, styles, tracker, 
         TableStyle(
             [
                 ("BACKGROUND", (0, 0), (-1, 0), HEADER_BG),
-                ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.black),
                 ("GRID", (0, 0), (-1, -1), 0.5, BORDER_GRAY),
                 ("VALIGN", (0, 0), (-1, -1), "TOP"),
                 ("TOPPADDING", (0, 0), (-1, -1), 4),
@@ -533,7 +533,7 @@ def build_cover(story, styles):
     story.append(Spacer(1, 0.4 * cm))
     story.append(top_tbl)
     story.append(Paragraph("TRƯỜNG ĐẠI HỌC THỦY LỢI", styles["cover_uni"]))
-    story.append(HRFlowable(width="38%", thickness=1.0, color=PRIMARY, spaceAfter=28))
+    story.append(Spacer(1, 28))
     story.append(Paragraph("BÁO CÁO TỔNG KẾT", styles["cover_report"]))
     story.append(Paragraph("ĐỀ TÀI:", styles["cover_label"]))
     story.append(
