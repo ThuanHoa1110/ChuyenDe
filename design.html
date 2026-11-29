@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TimeXer-DINOv3 | UI/UX Design Showcase (01–05)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --sidebar: #0f172a;
+      --sidebar-muted: #94a3b8;
+      --primary: #0284c7;
+      --primary-soft: #e0f2fe;
+      --accent: #10b981;
+      --accent-soft: #d1fae5;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
+    body { background: #cbd5e1; color: var(--text); padding: 24px; }
+    .showcase-bar {
+      max-width: 1280px; margin: 0 auto 20px; background: #0f172a; color: #fff;
+      padding: 14px 22px; border-radius: 12px; display: flex; justify-content: space-between; align-items: center;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.25);
+    }
+    .showcase-bar h1 { font-size: 16px; font-weight: 700; }
+    .showcase-bar span { font-size: 13px; color: #94a3b8; }
+    .nav-pills { display: flex; gap: 8px; }
+    .nav-pill {
+      background: #1e293b; color: #cbd5e1; border: 1px solid #334155; padding: 6px 12px;
+      border-radius: 8px; font-size: 12px; font-weight: 600; text-decoration: none; cursor: pointer;
+    }
+    .nav-pill.active, .nav-pill:hover { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .screen-frame {
+      width: 1280px; height: 800px; margin: 0 auto 36px; background: var(--bg);
+      border-radius: 16px; overflow: hidden; display: grid; grid-template-columns: 250px 1fr;
+      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.22); border: 1px solid #94a3b8;
+      position: relative;
+    }
+    /* Sidebar */
+    .sidebar {
+      background: var(--sidebar); color: #fff; padding: 24px 18px; display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; margin-bottom: 28px; }
+    .brand-icon {
+      width: 38px; height: 38px; border-radius: 10px; background: linear-gradient(135deg, #0284c7, #38bdf8);
+      display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 18px;
+    }
+    .brand-title { font-size: 15px; font-weight: 800; letter-spacing: -0.2px; }
+    .brand-sub { font-size: 9.5px; color: #38bdf8; font-weight: 700; letter-spacing: 0.9px; text-transform: uppercase; }
+    .menu { display: flex; flex-direction: column; gap: 6px; }
+    .menu-item {
+      display: flex; align-items: center; gap: 10px; padding: 11px 12px; border-radius: 10px;
+      font-size: 13px; font-weight: 600; color: var(--sidebar-muted);
+    }
+    .menu-item.active { background: rgba(2, 132, 199, 0.22); color: #fff; border-left: 3px solid #38bdf8; }
+    .menu-num { font-size: 11px; font-weight: 700; color: #38bdf8; width: 20px; }
+    .sidebar-foot {
+      background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08);
+      padding: 12px; border-radius: 10px; font-size: 11.5px; color: #cbd5e1;
+    }
+    .status-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); margin-right: 6px; }
+    .badge-ver { margin-top: 6px; font-size: 10.5px; font-weight: 700; color: #38bdf8; letter-spacing: 0.6px; }
+
+    /* Main Content */
+    .main { padding: 24px 28px; display: flex; flex-direction: column; gap: 18px; overflow: hidden; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; }
+    .topbar h2 { font-size: 20px; font-weight: 800; }
+    .topbar p { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+    .topbar-actions { display: flex; gap: 10px; align-items: center; }
+    .chip {
+      background: var(--surface); border: 1px solid var(--border); padding: 8px 14px; border-radius: 9px;
+      font-size: 12.5px; font-weight: 600; color: var(--text);
+    }
+    .btn-primary {
+      background: var(--primary); color: #fff; border: none; padding: 9px 15px; border-radius: 9px;
+      font-size: 12.5px; font-weight: 700;
+    }
+    .hero-banner {
+      background: linear-gradient(135deg, #0f172a 0%, #0369a1 100%); color: #fff;
+      padding: 16px 20px; border-radius: 12px; display: flex; justify-content: space-between; align-items: center;
+    }
+    .hero-banner h3 { font-size: 15px; font-weight: 700; }
+    .hero-banner p { font-size: 12px; color: #bae6fd; margin-top: 3px; }
+    .pill-live { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; padding: 5px 11px; border-radius: 999px; font-size: 11.5px; font-weight: 700; }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 15px 16px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
+    }
+    .kpi-label { font-size: 10.5px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+    .kpi-val { font-size: 24px; font-weight: 800; margin: 6px 0 3px; color: var(--text); }
+    .kpi-sub { font-size: 11.5px; color: var(--accent); font-weight: 600; }
+
+    .split-2 { display: grid; grid-template-columns: 1.65fr 1fr; gap: 14px; flex: 1; min-height: 0; }
+    .split-equal { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; flex: 1; min-height: 0; }
+    .card-title { font-size: 13.5px; font-weight: 700; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+    .card-title small { font-size: 11px; color: var(--muted); font-weight: 500; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th { text-align: left; font-size: 10.5px; color: var(--muted); text-transform: uppercase; padding: 8px 10px; border-bottom: 1px solid var(--border); }
+    td { padding: 9px 10px; border-bottom: 1px solid #f1f5f9; }
+    .tag-ok { background: var(--accent-soft); color: #047857; padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; }
+    .tag-warn { background: #fef3c7; color: #b45309; padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; }
+    .tag-err { background: #fee2e2; color: #b91c1c; padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; }
+
+    .page-badge {
+      position: absolute; bottom: 12px; right: 18px; font-size: 11px; font-weight: 700;
+      color: var(--muted); background: #e2e8f0; padding: 3px 9px; border-radius: 6px;
+    }
+    .form-row { margin-bottom: 12px; }
+    .form-label { font-size: 11.5px; font-weight: 700; color: var(--text); margin-bottom: 5px; display: block; }
+    .form-box {
+      border: 1px solid var(--border); background: #f8fafc; padding: 9px 12px; border-radius: 8px;
+      font-size: 12.5px; font-weight: 600;
+    }
+    .check-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .check-item {
+      border: 1px solid #bae6fd; background: #f0f9ff; padding: 8px 10px; border-radius: 8px;
+      font-size: 11.5px; font-weight: 600; color: #0369a1;
+    }
+    .bar-row { margin-bottom: 10px; }
+    .bar-head { display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; margin-bottom: 4px; }
+    .bar-track { height: 8px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; background: var(--primary); border-radius: 999px; }
+  </style>
+</head>
+<body>
+
+  <div class="showcase-bar" id="showcase-header">
+    <div>
+      <h1>TimeXer-DINOv3 • UI/UX Design Specification (5 Màn hình chuẩn hóa)</h1>
+      <span>Hệ thống Dự báo Nhiệt độ Ngắn hạn Đa trạm Hà Nội • Nguyễn Thuận Hòa (2351260652)</span>
+    </div>
+    <div class="nav-pills">
+      <a class="nav-pill active" href="#screen-01">01 Tổng quan</a>
+      <a class="nav-pill" href="#screen-02">02 Trạm quan trắc</a>
+      <a class="nav-pill" href="#screen-03">03 Phân tích AI</a>
+      <a class="nav-pill" href="#screen-04">04 Kết quả dự báo</a>
+      <a class="nav-pill" href="#screen-05">05 Lịch sử dự báo</a>
+    </div>
+  </div>
+
+  <!-- SCREEN 01: TỔNG QUAN -->
+  <section class="screen-frame" id="screen-01">
+    <aside class="sidebar">
+      <div>
+        <div class="brand">
+          <div class="brand-icon">T</div>
+          <div>
+            <div class="brand-title">TimeXer-DINOv3</div>
+            <div class="brand-sub">METEOROLOGICAL AI</div>
+          </div>
+        </div>
+        <nav class="menu">
+          <div class="menu-item active"><span class="menu-num">01</span>Tổng quan</div>
+          <div class="menu-item"><span class="menu-num">02</span>Trạm quan trắc</div>
+          <div class="menu-item"><span class="menu-num">03</span>Phân tích AI</div>
+          <div class="menu-item"><span class="menu-num">04</span>Kết quả dự báo</div>
+          <div class="menu-item"><span class="menu-num">05</span>Lịch sử dự báo</div>
+        </nav>
+      </div>
+      <div class="sidebar-foot">
+        <div><span class="status-dot"></span>Hệ thống hoạt động</div>
+        <div class="badge-ver">DINOV3 • v1.0 • CPU</div>
+      </div>
+    </aside>
+    <main class="main">
+      <div class="topbar">
+        <div>
+          <h2>Tổng quan môi trường Hà Nội</h2>
+          <p>Theo dõi nhiệt độ, biến khí tượng và trạng thái 6 trạm quan trắc thời gian thực.</p>
+        </div>
+        <div class="topbar-actions">
+          <div class="chip">⌖ Trạm Hoàn Kiếm (st01)</div>
+          <button class="btn-primary">＋ Xuất báo cáo</button>
+        </div>
+      </div>
+      <div class="hero-banner">
+        <div>
+          <h3>Xin chào, chào mừng đến với TimeXer-DINOv3</h3>
+          <p>Dự báo nhiệt độ đa trạm tại t + 60 phút • Backbone DINOv3 ViT-S/16 • Chuỗi 72 bước (6 giờ)</p>
+        </div>
+        <div class="pill-live">● API Sẵn sàng (1.25 ms)</div>
+      </div>
+      <div class="kpi-grid">
+        <div class="card">
+          <div class="kpi-label">Nhiệt độ Hoàn Kiếm (st01)</div>
+          <div class="kpi-val">21.45 °C</div>
+          <div class="kpi-sub">Trong ngưỡng ổn định</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Độ ẩm tương đối</div>
+          <div class="kpi-val">74 %</div>
+          <div class="kpi-sub">Cập nhật 18:00 UTC+7</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Tốc độ gió</div>
+          <div class="kpi-val">2.4 m/s</div>
+          <div class="kpi-sub">Hướng Đông Nam</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Trạm hoạt động</div>
+          <div class="kpi-val">06 trạm</div>
+          <div class="kpi-sub">6/6 trạm kết nối (0% NaN)</div>
+        </div>
+      </div>
+      <div class="split-2">
+        <div class="card">
+          <div class="card-title">Diễn biến nhiệt độ 6 giờ gần nhất (°C) <small>72 bước × 5 phút • Thực tế vs Ngưỡng</small></div>
+          <svg viewBox="0 0 600 180" width="100%" height="185">
+            <line x1="40" y1="20" x2="580" y2="20" stroke="#e2e8f0" stroke-dasharray="4"/>
+            <line x1="40" y1="65" x2="580" y2="65" stroke="#e2e8f0" stroke-dasharray="4"/>
+            <line x1="40" y1="110" x2="580" y2="110" stroke="#e2e8f0" stroke-dasharray="4"/>
+            <line x1="40" y1="155" x2="580" y2="155" stroke="#cbd5e1"/>
+            <text x="8" y="24" font-size="10" fill="#64748b">30°C</text>
+            <text x="8" y="69" font-size="10" fill="#64748b">25°C</text>
+            <text x="8" y="114" font-size="10" fill="#64748b">20°C</text>
+            <text x="8" y="159" font-size="10" fill="#64748b">15°C</text>
+            <line x1="40" y1="35" x2="580" y2="35" stroke="#ef4444" stroke-width="1.5" stroke-dasharray="5 4"/>
+            <polyline fill="none" stroke="#0284c7" stroke-width="3" points="40,122 95,118 150,112 205,104 260,96 315,92 370,95 425,100 480,103 535,101 580,98"/>
+            <text x="40" y="172" font-size="10" fill="#64748b">12:00</text>
+            <text x="175" y="172" font-size="10" fill="#64748b">13:30</text>
+            <text x="310" y="172" font-size="10" fill="#64748b">15:00</text>
+            <text x="445" y="172" font-size="10" fill="#64748b">16:30</text>
+            <text x="555" y="172" font-size="10" fill="#64748b">18:00</text>
+          </svg>
+        </div>
+        <div class="card">
+          <div class="card-title">Trạng thái giám sát</div>
+          <div style="background:#ecfdf5; border:1px solid #a7f3d0; padding:12px; border-radius:10px; margin-bottom:12px;">
+            <div style="font-weight:800; color:#047857; font-size:13px;">ỔN ĐỊNH</div>
+            <div style="font-size:11.5px; color:#065f46; margin-top:3px;">Không có cảnh báo vượt ngưỡng nhiệt độ cực đoan.</div>
+          </div>
+          <table>
+            <thead><tr><th>Trạm</th><th>Nhiệt độ</th><th>Trạng thái</th></tr></thead>
+            <tbody>
+              <tr><td>Hoàn Kiếm (st01)</td><td><b>21.45 °C</b></td><td><span class="tag-ok">Hoạt động</span></td></tr>
+              <tr><td>Ba Đình (st02)</td><td><b>21.32 °C</b></td><td><span class="tag-ok">Hoạt động</span></td></tr>
+              <tr><td>Hà Đông (st04)</td><td><b>21.65 °C</b></td><td><span class="tag-ok">Hoạt động</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="page-badge">01 / 05</div>
+    </main>
+  </section>
+
+  <!-- SCREEN 02: TRẠM QUAN TRẮC -->
+  <section class="screen-frame" id="screen-02">
+    <aside class="sidebar">
+      <div>
+        <div class="brand">
+          <div class="brand-icon">T</div>
+          <div>
+            <div class="brand-title">TimeXer-DINOv3</div>
+            <div class="brand-sub">METEOROLOGICAL AI</div>
+          </div>
+        </div>
+        <nav class="menu">
+          <div class="menu-item"><span class="menu-num">01</span>Tổng quan</div>
+          <div class="menu-item active"><span class="menu-num">02</span>Trạm quan trắc</div>
+          <div class="menu-item"><span class="menu-num">03</span>Phân tích AI</div>
+          <div class="menu-item"><span class="menu-num">04</span>Kết quả dự báo</div>
+          <div class="menu-item"><span class="menu-num">05</span>Lịch sử dự báo</div>
+        </nav>
+      </div>
+      <div class="sidebar-foot">
+        <div><span class="status-dot"></span>Hệ thống hoạt động</div>
+        <div class="badge-ver">DINOV3 • v1.0 • CPU</div>
+      </div>
+    </aside>
+    <main class="main">
+      <div class="topbar">
+        <div>
+          <h2>Dữ liệu 6 trạm quan trắc Hà Nội</h2>
+          <p>Theo dõi cảm biến khí tượng 11 biến và tình trạng kết nối của từng trạm.</p>
+        </div>
+        <div class="topbar-actions">
+          <div class="chip">⌕ Tìm kiếm trạm...</div>
+          <button class="btn-primary">＋ Xuất CSV</button>
+        </div>
+      </div>
+      <div class="split-2">
+        <div class="card">
+          <div class="card-title">Danh sách trạm quan trắc chuẩn hóa <small>6 trạm • Tần suất 5 phút</small></div>
+          <table>
+            <thead><tr><th>Mã trạm</th><th>Tên trạm / Quận</th><th>Nhiệt độ (°C)</th><th>Độ ẩm</th><th>Trạng thái</th></tr></thead>
+            <tbody>
+              <tr><td><b>st01</b></td><td>Trạm Hoàn Kiếm</td><td><b>21.45 °C</b></td><td>74%</td><td><span class="tag-ok">Hoạt động</span></td></tr>
+              <tr><td><b>st02</b></td><td>Trạm Ba Đình</td><td><b>21.32 °C</b></td><td>73%</td><td><span class="tag-ok">Hoạt động</span></td></tr>
+              <tr><td><b>st03</b></td><td>Trạm Cầu Giấy</td><td><b>21.58 °C</b></td><td>72%</td><td><span class="tag-ok">Hoạt động</span></td></tr>
+              <tr><td><b>st04</b></td><td>Trạm Hà Đông</td><td><b>21.65 °C</b></td><td>75%</td><td><span class="tag-ok">Hoạt động</span></td></tr>
+              <tr><td><b>st05</b></td><td>Trạm Đông Anh</td><td><b>21.10 °C</b></td><td>77%</td><td><span class="tag-ok">Hoạt động</span></td></tr>
+              <tr><td><b>st06</b></td><td>Trạm Sóc Sơn</td><td><b>20.95 °C</b></td><td>79%</td><td><span class="tag-ok">Hoạt động</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="card">
+          <div class="card-title">Trạm đang chọn: st01</div>
+          <div style="margin-bottom:14px;">
+            <div style="font-size:16px; font-weight:800;">Trạm Hoàn Kiếm</div>
+            <div style="font-size:12px; color:var(--muted);">Tọa độ: 21.0285° N, 105.8542° E • Hà Nội</div>
+          </div>
+          <div class="kpi-grid" style="grid-template-columns:1fr 1fr; gap:10px;">
+            <div class="card" style="background:#f8fafc;"><div class="kpi-label">Nhiệt độ</div><div class="kpi-val" style="font-size:18px;">21.45 °C</div></div>
+            <div class="card" style="background:#f8fafc;"><div class="kpi-label">Độ ẩm</div><div class="kpi-val" style="font-size:18px;">74 %</div></div>
+            <div class="card" style="background:#f8fafc;"><div class="kpi-label">Tốc độ gió</div><div class="kpi-val" style="font-size:18px;">2.4 m/s</div></div>
+            <div class="card" style="background:#f8fafc;"><div class="kpi-label">Áp suất</div><div class="kpi-val" style="font-size:18px;">1013 hPa</div></div>
+          </div>
+          <p style="font-size:11.5px; color:var(--muted); margin-top:14px;">
+            Dữ liệu đồng bộ theo chuẩn Wide schema 67 cột (1 timestamp + 6 trạm × 11 biến khí tượng).
+          </p>
+        </div>
+      </div>
+      <div class="page-badge">02 / 05</div>
+    </main>
+  </section>
+
+  <!-- SCREEN 03: PHÂN TÍCH AI -->
+  <section class="screen-frame" id="screen-03">
+    <aside class="sidebar">
+      <div>
+        <div class="brand">
+          <div class="brand-icon">T</div>
+          <div>
+            <div class="brand-title">TimeXer-DINOv3</div>
+            <div class="brand-sub">METEOROLOGICAL AI</div>
+          </div>
+        </div>
+        <nav class="menu">
+          <div class="menu-item"><span class="menu-num">01</span>Tổng quan</div>
+          <div class="menu-item"><span class="menu-num">02</span>Trạm quan trắc</div>
+          <div class="menu-item active"><span class="menu-num">03</span>Phân tích AI</div>
+          <div class="menu-item"><span class="menu-num">04</span>Kết quả dự báo</div>
+          <div class="menu-item"><span class="menu-num">05</span>Lịch sử dự báo</div>
+        </nav>
+      </div>
+      <div class="sidebar-foot">
+        <div><span class="status-dot"></span>Hệ thống hoạt động</div>
+        <div class="badge-ver">DINOV3 • v1.0 • CPU</div>
+      </div>
+    </aside>
+    <main class="main">
+      <div class="topbar">
+        <div>
+          <h2>Phân tích & Cấu hình dự báo AI</h2>
+          <p>Thiết lập cửa sổ 72 bước thời gian và ma trận 3 kênh cho mô hình DINOv3Forecaster.</p>
+        </div>
+        <div class="topbar-actions">
+          <div class="chip">Endpoint: POST /predict</div>
+          <button class="btn-primary">▶ Chạy dự báo bằng DINOv3Forecaster</button>
+        </div>
+      </div>
+      <div class="split-equal">
+        <div class="card">
+          <div class="card-title">Cấu hình đầu vào mô hình</div>
+          <div class="form-row">
+            <span class="form-label">1. Cụm trạm quan trắc mục tiêu</span>
+            <div class="form-box">Tất cả 6 trạm Hà Nội (st01, st02, st03, st04, st05, st06)</div>
+          </div>
+          <div class="form-row">
+            <span class="form-label">2. Cửa sổ thời gian (Lookback & Horizon)</span>
+            <div class="form-box">6 giờ quá khứ (72 bước) → Dự báo tại t + 60 phút (12 bước)</div>
+          </div>
+          <div class="form-row">
+            <span class="form-label">3. Biến đầu vào của mô hình (11 biến/trạm = 66 đặc trưng)</span>
+            <div class="check-grid">
+              <div class="check-item">✓ Nhiệt độ (°C) — Mục tiêu</div>
+              <div class="check-item">✓ Độ ẩm tương đối (%)</div>
+              <div class="check-item">✓ Tốc độ gió (m/s)</div>
+              <div class="check-item">✓ Áp suất khí quyển (hPa)</div>
+              <div class="check-item">✓ Điểm sương (°C)</div>
+              <div class="check-item">✓ Lượng mưa & Bức xạ (W/m²)</div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Tóm tắt Tensor & Chuẩn hóa đầu vào</div>
+          <table>
+            <tbody>
+              <tr><td><b>Dữ liệu lịch sử</b></td><td>72 bước thời gian (6 giờ)</td></tr>
+              <tr><td><b>Tần suất lấy mẫu</b></td><td>5 phút / bước (300 giây)</td></tr>
+              <tr><td><b>Mã hóa ảnh đầu vào</b></td><td>Tensor 3 kênh (Value, Diff, Mean) → Resize 224×224</td></tr>
+              <tr><td><b>Backbone AI</b></td><td>DINOv3 ViT-S/16 (22.1M tham số)</td></tr>
+              <tr><td><b>Kiểm định chất lượng</b></td><td><span class="tag-ok">0% NaN • Đạt chuẩn schema</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="page-badge">03 / 05</div>
+    </main>
+  </section>
+
+  <!-- SCREEN 04: KẾT QUẢ DỰ BÁO -->
+  <section class="screen-frame" id="screen-04">
+    <aside class="sidebar">
+      <div>
+        <div class="brand">
+          <div class="brand-icon">T</div>
+          <div>
+            <div class="brand-title">TimeXer-DINOv3</div>
+            <div class="brand-sub">METEOROLOGICAL AI</div>
+          </div>
+        </div>
+        <nav class="menu">
+          <div class="menu-item"><span class="menu-num">01</span>Tổng quan</div>
+          <div class="menu-item"><span class="menu-num">02</span>Trạm quan trắc</div>
+          <div class="menu-item"><span class="menu-num">03</span>Phân tích AI</div>
+          <div class="menu-item active"><span class="menu-num">04</span>Kết quả dự báo</div>
+          <div class="menu-item"><span class="menu-num">05</span>Lịch sử dự báo</div>
+        </nav>
+      </div>
+      <div class="sidebar-foot">
+        <div><span class="status-dot"></span>Hệ thống hoạt động</div>
+        <div class="badge-ver">DINOV3 • v1.0 • CPU</div>
+      </div>
+    </aside>
+    <main class="main">
+      <div class="topbar">
+        <div>
+          <h2>Kết quả dự báo nhiệt độ 6 trạm</h2>
+          <p>Kết quả suy luận trực tiếp từ checkpoint dinov3_forecaster_best.pt.</p>
+        </div>
+        <div class="topbar-actions">
+          <div class="chip">✓ Dự báo hoàn tất (t + 60 phút)</div>
+          <button class="btn-primary">＋ Tải JSON</button>
+        </div>
+      </div>
+      <div class="kpi-grid">
+        <div class="card"><div class="kpi-label">Hoàn Kiếm (t + 60m)</div><div class="kpi-val">21.82 °C</div><div class="kpi-sub">+0.37 °C so với hiện tại</div></div>
+        <div class="card"><div class="kpi-label">Hà Đông (t + 60m)</div><div class="kpi-val">21.95 °C</div><div class="kpi-sub">Cao nhất cụm 6 trạm</div></div>
+        <div class="card"><div class="kpi-label">Macro MAE (DINOv3)</div><div class="kpi-val">1.501 °C</div><div class="kpi-sub">RMSE: 1.723 °C</div></div>
+        <div class="card"><div class="kpi-label">Độ trễ suy luận</div><div class="kpi-val">1.25 ms</div><div class="kpi-sub">CPU FastAPI Serving</div></div>
+      </div>
+      <div class="split-2">
+        <div class="card">
+          <div class="card-title">Đồ thị dự báo nhiệt độ (°C) <small>Đường liền: 6 giờ lịch sử • Đường đứt: Dự báo t+60 phút</small></div>
+          <svg viewBox="0 0 600 185" width="100%" height="190">
+            <line x1="40" y1="25" x2="580" y2="25" stroke="#e2e8f0" stroke-dasharray="4"/>
+            <line x1="40" y1="85" x2="580" y2="85" stroke="#e2e8f0" stroke-dasharray="4"/>
+            <line x1="40" y1="145" x2="580" y2="145" stroke="#cbd5e1"/>
+            <polyline fill="none" stroke="#0284c7" stroke-width="3" points="40,120 120,115 200,108 280,98 360,94 430,90"/>
+            <polyline fill="none" stroke="#10b981" stroke-width="3" stroke-dasharray="6 4" points="430,90 480,84 530,78 580,74"/>
+            <circle cx="430" cy="90" r="5" fill="#0f172a"/>
+            <text x="415" y="75" font-size="10" font-weight="bold" fill="#0f172a">t = 18:00</text>
+            <text x="530" y="64" font-size="10" font-weight="bold" fill="#047857">21.82°C</text>
+          </svg>
+        </div>
+        <div class="card">
+          <div class="card-title">Mức độ đóng góp biến khí tượng</div>
+          <div class="bar-row"><div class="bar-head"><span>Nhiệt độ quá khứ (st01–st06)</span><span>82%</span></div><div class="bar-track"><div class="bar-fill" style="width:82%"></div></div></div>
+          <div class="bar-row"><div class="bar-head"><span>Độ ẩm & Điểm sương</span><span>64%</span></div><div class="bar-track"><div class="bar-fill" style="width:64%"></div></div></div>
+          <div class="bar-row"><div class="bar-head"><span>Bức xạ & Giờ trong ngày</span><span>51%</span></div><div class="bar-track"><div class="bar-fill" style="width:51%"></div></div></div>
+          <div class="bar-row"><div class="bar-head"><span>Tốc độ gió & Áp suất</span><span>38%</span></div><div class="bar-track"><div class="bar-fill" style="width:38%"></div></div></div>
+        </div>
+      </div>
+      <div class="page-badge">04 / 05</div>
+    </main>
+  </section>
+
+  <!-- SCREEN 05: LỊCH SỬ DỰ BÁO -->
+  <section class="screen-frame" id="screen-05">
+    <aside class="sidebar">
+      <div>
+        <div class="brand">
+          <div class="brand-icon">T</div>
+          <div>
+            <div class="brand-title">TimeXer-DINOv3</div>
+            <div class="brand-sub">METEOROLOGICAL AI</div>
+          </div>
+        </div>
+        <nav class="menu">
+          <div class="menu-item"><span class="menu-num">01</span>Tổng quan</div>
+          <div class="menu-item"><span class="menu-num">02</span>Trạm quan trắc</div>
+          <div class="menu-item"><span class="menu-num">03</span>Phân tích AI</div>
+          <div class="menu-item"><span class="menu-num">04</span>Kết quả dự báo</div>
+          <div class="menu-item active"><span class="menu-num">05</span>Lịch sử dự báo</div>
+        </nav>
+      </div>
+      <div class="sidebar-foot">
+        <div><span class="status-dot"></span>Hệ thống hoạt động</div>
+        <div class="badge-ver">DINOV3 • v1.0 • CPU</div>
+      </div>
+    </aside>
+    <main class="main">
+      <div class="topbar">
+        <div>
+          <h2>Lịch sử phiên dự báo & Kiểm định</h2>
+          <p>Tra cứu các yêu cầu POST /predict đã thực hiện và đối chiếu đầu ra.</p>
+        </div>
+        <div class="topbar-actions">
+          <div class="chip">Tất cả 6 trạm ▾</div>
+          <button class="btn-primary">＋ Xuất CSV</button>
+        </div>
+      </div>
+      <div class="card" style="flex:1;">
+        <div class="card-title">Danh sách phiên suy luận gần nhất</div>
+        <table>
+          <thead><tr><th>Mã phiên</th><th>Thời gian (End Timestamp)</th><th>Phạm vi trạm</th><th>Cửa sổ</th><th>Trạng thái</th><th>Kết quả (st01)</th></tr></thead>
+          <tbody>
+            <tr><td><b>DNV-1024</b></td><td>2024-01-03 18:00:00Z</td><td>6 trạm Hà Nội (st01–st06)</td><td>72 → 12 bước</td><td><span class="tag-ok">HTTP 200</span></td><td>21.82 °C (1.25 ms)</td></tr>
+            <tr><td><b>DNV-1023</b></td><td>2024-01-03 17:00:00Z</td><td>6 trạm Hà Nội (st01–st06)</td><td>72 → 12 bước</td><td><span class="tag-ok">HTTP 200</span></td><td>21.45 °C (1.18 ms)</td></tr>
+            <tr><td><b>DNV-1022</b></td><td>2024-01-03 16:00:00Z</td><td>6 trạm Hà Nội (st01–st06)</td><td>72 → 12 bước</td><td><span class="tag-ok">HTTP 200</span></td><td>22.10 °C (1.30 ms)</td></tr>
+            <tr><td><b>DNV-1021</b></td><td>2024-01-03 15:00:00Z</td><td>Kiểm thử I4 (50 bước)</td><td>Sai cấu trúc</td><td><span class="tag-err">HTTP 422</span></td><td>Từ chối hợp lệ</td></tr>
+            <tr><td><b>DNV-1020</b></td><td>2024-01-03 14:00:00Z</td><td>6 trạm Hà Nội (st01–st06)</td><td>72 → 12 bước</td><td><span class="tag-ok">HTTP 200</span></td><td>22.64 °C (1.22 ms)</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; font-size:12.5px;">
+          <div><b>Tóm tắt phiên DNV-1024:</b> Nhiệt độ dự báo 21.82 °C tại t + 60 phút • Hoàn Kiếm (st01) • Checkpoint SHA-256: 8052a305...</div>
+          <div style="color:var(--primary); font-weight:700;">Xuất JSON / CSV</div>
+        </div>
+      </div>
+      <div class="page-badge">05 / 05</div>
+    </main>
+  </section>
+
+</body>
+</html>
