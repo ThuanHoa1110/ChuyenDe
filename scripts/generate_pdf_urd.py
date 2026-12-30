@@ -201,14 +201,24 @@ class URDDocTemplate(SimpleDocTemplate):
 
 
 def draw_page_chrome(canvas_obj, doc):
-    """Unnumbered Cover (page 1); numbered pages starting at 2 centered at bottom."""
+    """Cover (page 1): framed border, no page number; pages >= 2: centered page number."""
     page_num = canvas_obj.getPageNumber()
-    if page_num == 1:
-        return
     canvas_obj.saveState()
-    canvas_obj.setFont(FONT_REG, 10.5)
-    canvas_obj.setFillColor(DARK_TEXT)
-    canvas_obj.drawCentredString(PAGE_W / 2.0, 1.2 * cm, str(page_num))
+    if page_num == 1:
+        canvas_obj.setStrokeColor(colors.black)
+        canvas_obj.setLineWidth(1.0)
+        canvas_obj.rect(
+            MARGIN_L - 0.5 * cm,
+            MARGIN_B - 0.3 * cm,
+            CONTENT_W + 1.0 * cm,
+            PAGE_H - MARGIN_T - MARGIN_B + 0.8 * cm,
+            stroke=1,
+            fill=0,
+        )
+    else:
+        canvas_obj.setFont(FONT_REG, 10.5)
+        canvas_obj.setFillColor(DARK_TEXT)
+        canvas_obj.drawCentredString(PAGE_W / 2.0, 1.2 * cm, str(page_num))
     canvas_obj.restoreState()
 
 
@@ -512,15 +522,65 @@ def add_code_file(story, label, rel_path, styles, tracker, ch="3", max_lines_per
     add_code_chunks(story, f"{label} ({rel_path})", txt, styles, tracker, ch=ch, max_lines_per_chunk=max_lines_per_chunk)
 
 
+class TLULogo(Flowable):
+    """Clean vector TLU 1959 shield crest matching the cover sample."""
+
+    def __init__(self, size=72):
+        super().__init__()
+        self.size = size
+
+    def wrap(self, availWidth, availHeight):
+        return (self.size, self.size * 1.15)
+
+    def draw(self):
+        c = self.canv
+        w = self.size
+        h = self.size * 1.15
+        c.saveState()
+        # Outer shield path (left blue, right red)
+        p_left = c.beginPath()
+        p_left.moveTo(w * 0.5, h * 0.96)
+        p_left.lineTo(w * 0.10, h * 0.82)
+        p_left.lineTo(w * 0.10, h * 0.40)
+        p_left.curveTo(w * 0.10, h * 0.18, w * 0.30, h * 0.06, w * 0.50, h * 0.02)
+        p_left.lineTo(w * 0.50, h * 0.96)
+        p_left.close()
+        c.setFillColor(colors.HexColor("#1D4E89"))
+        c.setStrokeColor(colors.HexColor("#1D4E89"))
+        c.drawPath(p_left, stroke=0, fill=1)
+
+        p_right = c.beginPath()
+        p_right.moveTo(w * 0.5, h * 0.96)
+        p_right.lineTo(w * 0.90, h * 0.82)
+        p_right.lineTo(w * 0.90, h * 0.40)
+        p_right.curveTo(w * 0.90, h * 0.18, w * 0.70, h * 0.06, w * 0.50, h * 0.02)
+        p_right.lineTo(w * 0.50, h * 0.96)
+        p_right.close()
+        c.setFillColor(colors.HexColor("#B91C1C"))
+        c.drawPath(p_right, stroke=0, fill=1)
+
+        # Inner white outline & TLU + 1959
+        c.setStrokeColor(colors.white)
+        c.setLineWidth(1.4)
+        c.line(w * 0.22, h * 0.32, w * 0.78, h * 0.32)
+        c.line(w * 0.22, h * 0.26, w * 0.78, h * 0.26)
+        c.setFillColor(colors.white)
+        c.setFont(FONT_BOLD, 16)
+        c.drawCentredString(w * 0.50, h * 0.52, "TLU")
+        c.setFont(FONT_BOLD, 8.5)
+        c.drawCentredString(w * 0.50, h * 0.12, "1959")
+        c.restoreState()
+
+
 def build_cover(story, styles):
     top_tbl = Table(
         [
             [
                 Paragraph("BỘ GIÁO DỤC VÀ ĐÀO TẠO", styles["cover_top"]),
-                Paragraph("BỘ NÔNG NGHIỆP VÀ PTNT", styles["cover_top"]),
+                Paragraph("BỘ NÔNG NGHIỆP VÀ MÔI TRƯỜNG", styles["cover_top"]),
             ]
         ],
-        colWidths=[CONTENT_W * 0.5, CONTENT_W * 0.5],
+        colWidths=[CONTENT_W * 0.46, CONTENT_W * 0.54],
     )
     top_tbl.setStyle(
         TableStyle(
@@ -531,12 +591,22 @@ def build_cover(story, styles):
             ]
         )
     )
-    story.append(Spacer(1, 0.4 * cm))
+    story.append(Spacer(1, 0.3 * cm))
     story.append(top_tbl)
     story.append(Paragraph("TRƯỜNG ĐẠI HỌC THỦY LỢI", styles["cover_uni"]))
-    story.append(Spacer(1, 28))
-    story.append(Paragraph("BÁO CÁO TỔNG KẾT", styles["cover_report"]))
-    story.append(Paragraph("ĐỀ TÀI:", styles["cover_label"]))
+    story.append(Paragraph("KHOA CÔNG NGHỆ THÔNG TIN", ParagraphStyle(
+        "cover_fac", fontName=FONT_BOLD, fontSize=12.5, leading=16,
+        alignment=TA_CENTER, textColor=DARK_TEXT, spaceAfter=10
+    )))
+    story.append(HRFlowable(width="32%", thickness=1.0, color=colors.black, spaceAfter=16))
+    logo = TLULogo(size=72)
+    logo.hAlign = "CENTER"
+    story.append(logo)
+    story.append(Spacer(1, 0.8 * cm))
+    story.append(Paragraph("BÁO CÁO MÔN HỌC CHUYÊN ĐỀ TRÍ TUỆ NHÂN TẠO", ParagraphStyle(
+        "cover_subrep", fontName=FONT_BOLD, fontSize=13.5, leading=18,
+        alignment=TA_CENTER, textColor=DARK_TEXT, spaceBefore=6, spaceAfter=14
+    )))
     story.append(
         Paragraph(
             "DỰ BÁO NHIỆT ĐỘ NGẮN HẠN ĐA TRẠM TẠI HÀ NỘI<br/>"
@@ -544,13 +614,9 @@ def build_cover(story, styles):
             styles["cover_title"],
         )
     )
-    story.append(Spacer(1, 2.2 * cm))
+    story.append(Spacer(1, 1.4 * cm))
 
     meta_rows = [
-        [
-            Paragraph("Giảng viên hướng dẫn:", styles["cover_meta_bold"]),
-            Paragraph("Th.S Trần Anh Đạt", styles["cover_meta"]),
-        ],
         [
             Paragraph("Sinh viên thực hiện:", styles["cover_meta_bold"]),
             Paragraph("Nguyễn Thuận Hòa", styles["cover_meta"]),
@@ -562,6 +628,14 @@ def build_cover(story, styles):
         [
             Paragraph("Lớp:", styles["cover_meta_bold"]),
             Paragraph("65TTNT", styles["cover_meta"]),
+        ],
+        [
+            Paragraph("Học phần:", styles["cover_meta_bold"]),
+            Paragraph("Chuyên đề Trí tuệ nhân tạo", styles["cover_meta"]),
+        ],
+        [
+            Paragraph("Giảng viên hướng dẫn:", styles["cover_meta_bold"]),
+            Paragraph("Th.S Trần Anh Đạt", styles["cover_meta"]),
         ],
     ]
     meta_tbl = Table(meta_rows, colWidths=[5.5 * cm, 7.5 * cm])
@@ -576,12 +650,12 @@ def build_cover(story, styles):
         )
     )
     story.append(meta_tbl)
-    story.append(Spacer(1, 4.8 * cm))
-    story.append(Paragraph("Hà Nội, năm 2026", styles["cover_footer"]))
+    story.append(Spacer(1, 2.8 * cm))
+    story.append(Paragraph("HÀ NỘI, NĂM 2026", styles["cover_footer"]))
 
 
 def build_front_matter(story, styles, tracker, recorded_entries):
-    toc_items = [(lvl, txt, pg, key) for kind, lvl, txt, pg, key in recorded_entries if kind == "toc"]
+    toc_items = [(lvl, txt, pg, key) for kind, lvl, txt, pg, key in recorded_entries if kind == "toc" and lvl <= 2]
     fig_items = [(txt, pg, key) for kind, lvl, txt, pg, key in recorded_entries if kind == "fig"]
     tbl_items = [(txt, pg, key) for kind, lvl, txt, pg, key in recorded_entries if kind == "tbl"]
 
@@ -597,7 +671,7 @@ def build_front_matter(story, styles, tracker, recorded_entries):
                     CONTENT_W,
                     level=lvl,
                     bold=(lvl == 1),
-                    font_size=11.5 if lvl <= 2 else 11.0,
+                    font_size=11.5 if lvl == 1 else 11.0,
                     dest_key=key,
                 )
             )
@@ -609,7 +683,7 @@ def build_front_matter(story, styles, tracker, recorded_entries):
     story.append(Paragraph("DANH MỤC HÌNH ẢNH", styles["front_title"]))
     if fig_items:
         for txt, pg, key in fig_items:
-            story.append(DotLeaderLine(txt, pg, CONTENT_W, level=1, bold=False, font_size=11.0, dest_key=key))
+            story.append(DotLeaderLine(txt, pg, CONTENT_W, level=1, bold=True, font_size=11.0, dest_key=key))
     else:
         story.append(Paragraph("Đang tổng hợp danh mục hình ảnh...", styles["body_noindent"]))
 
@@ -618,47 +692,11 @@ def build_front_matter(story, styles, tracker, recorded_entries):
     story.append(Paragraph("DANH MỤC BẢNG BIỂU", styles["front_title"]))
     if tbl_items:
         for txt, pg, key in tbl_items:
-            story.append(DotLeaderLine(txt, pg, CONTENT_W, level=1, bold=False, font_size=11.0, dest_key=key))
+            story.append(DotLeaderLine(txt, pg, CONTENT_W, level=1, bold=True, font_size=11.0, dest_key=key))
     else:
         story.append(Paragraph("Đang tổng hợp danh mục bảng biểu...", styles["body_noindent"]))
 
-    # 4. TÓM TẮT ĐỀ TÀI
-    story.append(PageBreak())
-    story.append(Paragraph("TÓM TẮT ĐỀ TÀI", styles["front_title"]))
-    add_p(
-        story,
-        "Dự báo nhiệt độ không khí ngắn hạn (nowcasting) tại các khu vực đô thị lớn như Hà Nội đóng vai trò "
-        "thiết yếu trong quản lý vận hành lưới điện, cảnh báo nắng nóng cực đoan, nông nghiệp thông minh và "
-        "điều phối giao thông. Dữ liệu quan trắc đa trạm có tính chất phi tuyến cao, chịu tác động đồng thời của "
-        "chuỗi thời gian nội sinh (nhiệt độ quá khứ) và các biến ngoại sinh (độ ẩm, áp suất khí quyển, bức xạ "
-        "mặt trời, tốc độ và hướng gió). Ngoài ra, hiện tượng thiếu hụt giá trị đo cục bộ tại từng trạm đặt ra "
-        "yêu cầu cấp thiết về một kiến trúc học sâu có khả năng biểu diễn không gian–thời gian bền vững và xử lý "
-        "được dữ liệu khuyết thiếu.",
-        styles["body"],
-    )
-    add_p(
-        story,
-        "Đề tài xây dựng hệ thống dự báo nhiệt độ ngắn hạn đa trạm tại Hà Nội (6 trạm quan trắc st01–st06) dựa "
-        "trên tư tưởng kiến trúc TimeXer kết hợp xương sống thị giác tự giám sát DINOv3 (ViT-S/16). Mỗi cửa sổ "
-        "lịch sử dài 72 bước (tương đương 6 giờ với chu kỳ lấy mẫu 5 phút) gồm 67 chiều đặc trưng được chuẩn hóa "
-        "bằng StandardFeatureScaler và mã hóa thành tensor ảnh 3 kênh kích thước 224×224 theo cơ chế đa kênh "
-        "(Kênh R: chuỗi nhiệt độ 6 trạm; Kênh G: độ ẩm, áp suất, gió, bức xạ; Kênh B: biến ngoại sinh và mã hóa "
-        "thời gian chu kỳ sin/cos). Bộ xương sống DINOv3 với 22,056,576 tham số đóng băng kết hợp đầu hồi quy "
-        "tuyến tính nhẹ 58,310 tham số cho phép dự báo đồng thời 12 bước tương lai (tới t + 60 phút) cho cả 6 trạm.",
-        styles["body"],
-    )
-    add_p(
-        story,
-        "Hệ thống được huấn luyện và kiểm chứng trên tập dữ liệu 6,310,645 bản ghi hợp lệ đã qua quy trình kiểm "
-        "định chất lượng, chia tập nghiêm ngặt theo thời gian không rò rỉ dữ liệu, đạt chuẩn đóng gói với FastAPI, "
-        "Docker non-root, giao diện web 5 màn hình trực quan và đường ống CI/CD tự động trên GitHub Actions. Kết "
-        "quả kiểm thử gồm 54 unit/integration tests cùng 20 kịch bản kiểm thử AI và an toàn hệ thống (10 TC chức "
-        "năng và 10 AT đối kháng/tải cao) xác nhận hệ thống vận hành ổn định, thời gian phản hồi trung bình 284 ms "
-        "trên CPU và sẵn sàng triển khai thực tế.",
-        styles["body"],
-    )
-
-    # 5. DANH MỤC TỪ VIẾT TẮT
+    # 4. DANH MỤC TỪ VIẾT TẮT
     story.append(PageBreak())
     story.append(Paragraph("DANH MỤC TỪ VIẾT TẮT", styles["front_title"]))
     abbr_rows = [
