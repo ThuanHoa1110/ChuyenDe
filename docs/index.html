@@ -1109,7 +1109,7 @@
     function renderTable(labels, gt, pTX, pBase, stationName) {
       const tbody = document.getElementById('tableBody');
       tbody.innerHTML = '';
-      for (let i = 0; i < Math.min(labels.length, 12); i++) {
+      for (let i = 0; i < labels.length; i++) {
         const tr = document.createElement('tr');
         const err = Math.abs(pTX[i] - gt[i]).toFixed(1);
         const isPeak = Math.abs(gt[i] - Math.max(...gt)) < 0.5 || Math.abs(gt[i] - Math.min(...gt)) < 0.5;
