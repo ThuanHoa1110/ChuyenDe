@@ -42,7 +42,7 @@ from reportlab.platypus import (
 from reportlab.platypus.flowables import HRFlowable
 
 ROOT = Path(__file__).resolve().parent.parent
-OUT_PDF = ROOT / "docs" / "Bao_Cao_Tong_Ket_URD_NguyenThuanHoa.pdf"
+OUT_PDF = ROOT / "docs" / "Ca1_NguyenThuanHoa_2351260652_65TTNT.pdf"
 
 PAGE_W, PAGE_H = A4
 MARGIN_L = 2.2 * cm
@@ -1784,9 +1784,7 @@ def main():
             print(f"Stabilized at pass {pass_idx}.")
             break
         recorded = new_recorded
-    sub_pdf = ROOT / "docs" / "Ca1_NguyenThuanHoa_2351260652_65TTNT.pdf"
-    shutil.copy2(OUT_PDF, sub_pdf)
-    print(f"Generated: {OUT_PDF} and {sub_pdf}")
+    print(f"Generated: {OUT_PDF}")
 
 
 if __name__ == "__main__":
